@@ -48,3 +48,20 @@ Rebalance (ERC)   | Portfolio=$250,000.00 | Turnover=43.92% | Orders=5
 ```bash
 PYTHONPATH=src python3 -m unittest discover -s tests -v
 ```
+
+
+---
+
+## Beginner-Friendly Step-by-Step Guide (EN + 中文详解)
+
+> **New to Portfolio Optimization & Risk Parity? / 资产配置与风险平价零基础入门**
+
+1. **Step 1 — Why Shrinkage Covariance? (为什么要做 Ledoit-Wolf 协方差收缩？)**  
+   Raw historical covariance matrices contain estimation noise that makes naive Markowitz portfolios put extreme weights in 1–2 assets. Shrinking toward a structured target stabilizes weights dramatically.
+2. **Step 2 — Understand Risk Parity (ERC) (理解风险平价的核心直觉)**  
+   In a traditional 60/40 stock-bond portfolio, **stocks drive ~90% of total risk**! **Equal Risk Contribution (`optimize_risk_parity`)** sizes each asset so every asset contributes the exact same fraction ($1/N$) of portfolio risk.
+3. **Step 3 — Turn Weights into Real Orders (一键生成精确到股数的调仓单)**  
+   ```bash
+   PYTHONPATH=src python3 -m portfolio_opt --portfolio-value 250000 --report docs/sample_report.html
+   ```
+   Open `docs/sample_report.html` to compare Capital Weight vs. Risk Contribution and inspect your exact BUY/SELL order sheet.
