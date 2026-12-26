@@ -23,17 +23,17 @@ def _risk_vs_weight_svg(alloc: PortfolioAllocation, width: int = 720, height: in
         wh = (alloc.weights[i] / max_v) * ph
         rh = (alloc.risk_contributions[i] / max_v) * ph
         elems.append(
-            f'<rect x="{gx:.1f}" y="{pad_t + ph - wh:.1f}" width="{bar_w:.1f}" height="{wh:.1f}" rx="3" fill="#38bdf8" />'
-            f'<rect x="{gx + bar_w + 4:.1f}" y="{pad_t + ph - rh:.1f}" width="{bar_w:.1f}" height="{rh:.1f}" rx="3" fill="#f97316" />'
-            f'<text x="{gx + bar_w:.1f}" y="{height - 10}" fill="#e2e8f0" font-size="12" text-anchor="middle" font-weight="600">{t}</text>'
+            f'<rect x="{gx:.1f}" y="{pad_t + ph - wh:.1f}" width="{bar_w:.1f}" height="{wh:.1f}" rx="3" fill="#0284c7" />'
+            f'<rect x="{gx + bar_w + 4:.1f}" y="{pad_t + ph - rh:.1f}" width="{bar_w:.1f}" height="{rh:.1f}" rx="3" fill="#ea580c" />'
+            f'<text x="{gx + bar_w:.1f}" y="{height - 10}" fill="#292524" font-size="12" text-anchor="middle" font-weight="600">{t}</text>'
         )
     return (
         f'<svg viewBox="0 0 {width} {height}" width="100%" height="auto" '
-        f'style="background:#0f172a;border-radius:12px;border:1px solid #1e293b">'
-        f'<line x1="{pad_l}" y1="{pad_t + ph}" x2="{width - pad_r}" y2="{pad_t + ph}" stroke="#334155" />'
+        f'style="background:#fffaf3;border-radius:12px;border:1px solid rgba(180,83,9,0.16)">'
+        f'<line x1="{pad_l}" y1="{pad_t + ph}" x2="{width - pad_r}" y2="{pad_t + ph}" stroke="#d6ccc2" />'
         + "".join(elems)
-        + f'<text x="{width - 190}" y="18" fill="#38bdf8" font-size="11" font-weight="600">■ Capital Weight</text>'
-        + f'<text x="{width - 90}" y="18" fill="#f97316" font-size="11" font-weight="600">■ Risk Contrib</text>'
+        + f'<text x="{width - 190}" y="18" fill="#0284c7" font-size="11" font-weight="600">■ Capital Weight</text>'
+        + f'<text x="{width - 90}" y="18" fill="#ea580c" font-size="11" font-weight="600">■ Risk Contrib</text>'
         + "</svg>"
     )
 
@@ -63,15 +63,15 @@ def generate_html_report(
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Portfolio Optimization &amp; Risk Parity Report</title>
   <style>
-    body {{ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #020617; color: #e2e8f0; margin: 0; padding: 32px; }}
+    body {{ font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: linear-gradient(155deg, #fdfaf5 0%, #fff4e6 55%, #fae8d0 100%); color: #292524; margin: 0; padding: 32px; }}
     .wrap {{ max-width: 1060px; margin: 0 auto; }}
-    h1 {{ font-size: 1.85rem; margin: 0 0 6px; }}
-    .sub {{ color: #94a3b8; margin-bottom: 22px; }}
-    .card {{ background: #0f172a; border: 1px solid #1e293b; border-radius: 14px; padding: 22px; margin-bottom: 18px; }}
+    h1 {{ font-size: 1.85rem; margin: 0 0 6px; color: #7c2d12; }}
+    .sub {{ color: #78716c; margin-bottom: 22px; }}
+    .card {{ background: rgba(255, 254, 251, 0.9); border: 1px solid rgba(180, 83, 9, 0.16); border-radius: 16px; padding: 24px; margin-bottom: 18px; box-shadow: 0 10px 26px rgba(124, 45, 18, 0.06); }}
     table {{ width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.9rem; }}
-    th, td {{ padding: 9px 12px; border-bottom: 1px solid #1e293b; text-align: right; }}
+    th, td {{ padding: 9px 12px; border-bottom: 1px solid rgba(180, 83, 9, 0.12); text-align: right; }}
     th:first-child, td:first-child {{ text-align: left; }}
-    th {{ color: #94a3b8; }}
+    th {{ color: #78716c; }}
   </style>
 </head>
 <body>
