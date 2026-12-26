@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "portfolio-optimizer-risk-parity"
+version = "1.0.0"
+description = "Institutional multi-asset portfolio optimizer: Ledoit-Wolf shrinkage, Max-Sharpe, Min-Variance, Equal Risk Contribution (Risk Parity), Black-Litterman, and rebalancing trade sheets."
+readme = "README.md"
+license = {text = "MIT"}
+authors = [{name = "Kai Teng", email = "632125398@qq.com"}]
+requires-python = ">=3.10"
+keywords = ["portfolio-optimization", "risk-parity", "black-litterman", "ledoit-wolf", "asset-allocation", "quantitative-finance"]
+
+[project.scripts]
+portfolio-opt = "portfolio_opt.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
