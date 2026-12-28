@@ -20,11 +20,22 @@ from portfolio_opt import (
 
 
 class TestPortfolioOpt(unittest.TestCase):
-    def test_optimizers_and_equal_risk_contribution(self) -> None:
+    def test_ledoit_wolf_shrinkage_preserves_symmetry_and_shrinks_off_diagonals(self) -> None:
+        _, returns = generate_multi_asset_returns(n_days=300, seed=42)
+        _, cov = annualized_mean_and_cov(returns)
+        cov_s, alpha = ledoit_wolf_shrinkage(cov, shrinkage=0.25)
+        self.assertAlmostEqual(alpha, 0.25, places=6)
+        n = len(cov)
+        for i in range(n):
+            for j in range(n):
+                self.assertAlmostEqual(cov_s[i][j], cov_s[j][i], places=10)
+                if i != j:
+                    self.assertLessEqual(abs(cov_s[i][j]), abs(cov[i][j]) + 1e-12)
+
+    def test_min_variance_achieves_lowest_volatility_and_long_only_weights(self) -> None:
         tickers, returns = generate_multi_asset_returns(n_days=400, seed=42)
         mu, cov = annualized_mean_and_cov(returns)
         cov_s, _ = ledoit_wolf_shrinkage(cov, shrinkage=0.15)
-
         mv = optimize_min_variance(tickers, mu, cov_s)
         ms = optimize_max_sharpe(tickers, mu, cov_s)
         erc = optimize_risk_parity(tickers, mu, cov_s)
@@ -33,25 +44,39 @@ class TestPortfolioOpt(unittest.TestCase):
             self.assertAlmostEqual(sum(alloc.weights), 1.0, places=6)
             self.assertTrue(all(w >= -1e-9 for w in alloc.weights))
 
-        # Min-variance must have <= volatility of Max-Sharpe and ERC
         self.assertLessEqual(mv.volatility, ms.volatility + 1e-6)
         self.assertLessEqual(mv.volatility, erc.volatility + 1e-6)
 
-        # ERC must equalize fractional risk contributions to 1/N
+    def test_risk_parity_equalizes_marginal_risk_contributions(self) -> None:
+        tickers, returns = generate_multi_asset_returns(n_days=400, seed=42)
+        mu, cov = annualized_mean_and_cov(returns)
+        cov_s, _ = ledoit_wolf_shrinkage(cov, shrinkage=0.15)
+        erc = optimize_risk_parity(tickers, mu, cov_s)
         target_rc = 1.0 / len(tickers)
+        self.assertAlmostEqual(sum(erc.risk_contributions), 1.0, places=6)
         for rc in erc.risk_contributions:
             self.assertAlmostEqual(rc, target_rc, places=4)
 
-    def test_black_litterman_and_rebalance_report(self) -> None:
-        tickers, returns = generate_multi_asset_returns(n_days=300, seed=7)
+    def test_max_sharpe_beats_min_variance_sharpe(self) -> None:
+        tickers, returns = generate_multi_asset_returns(n_days=400, seed=11)
+        mu, cov = annualized_mean_and_cov(returns)
+        cov_s, _ = ledoit_wolf_shrinkage(cov, shrinkage=0.15)
+        mv = optimize_min_variance(tickers, mu, cov_s)
+        ms = optimize_max_sharpe(tickers, mu, cov_s)
+        self.assertGreaterEqual(ms.sharpe_ratio, mv.sharpe_ratio - 1e-4)
+
+    def test_black_litterman_relative_view_tilts_posterior_returns(self) -> None:
+        _, returns = generate_multi_asset_returns(n_days=300, seed=7)
         _, cov = annualized_mean_and_cov(returns)
         mkt_w = [0.35, 0.20, 0.20, 0.10, 0.15]
         prior = black_litterman_posterior(cov, mkt_w, [], [])
         post = black_litterman_posterior(cov, mkt_w, [[0.0, 1.0, 0.0, 0.0, -1.0]], [0.04])
-        # Bullish relative view on QQQ vs EFA increases (mu_QQQ - mu_EFA)
         self.assertGreater(post[1] - post[4], prior[1] - prior[4])
 
-        erc = optimize_risk_parity(tickers, post, cov)
+    def test_rebalance_plan_valuation_and_warm_svg_report(self) -> None:
+        tickers, returns = generate_multi_asset_returns(n_days=300, seed=7)
+        mu, cov = annualized_mean_and_cov(returns)
+        erc = optimize_risk_parity(tickers, mu, cov)
         prices = {"SPY": 500.0, "QQQ": 440.0, "TLT": 90.0, "GLD": 230.0, "EFA": 75.0}
         plan = generate_rebalance_plan(tickers, erc.weights, prices, {"SPY": 100.0}, cash=50_000.0)
         self.assertAlmostEqual(plan.portfolio_value, 100_000.0, places=2)
