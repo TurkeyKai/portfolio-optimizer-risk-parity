@@ -18,7 +18,7 @@ Built by **Kai Teng** (University of Toronto — Actuarial Science, Statistics &
   - **Equal Risk Contribution / Risk Parity (`optimize_risk_parity`)** via Spinu cyclical coordinate descent solving $w_i (\Sigma w)_i = b_i (w^\top \Sigma w)$.
   - **Black-Litterman (`black_litterman_posterior`)**: Blends CAPM market equilibrium prior returns $\Pi = \delta \Sigma w_{\text{mkt}}$ with absolute or relative investor views ($P\mu = Q + \epsilon$).
 - **Actionable Rebalancing Trade Sheet (`rebalance.py`)**: Converts target weights + current share holdings + cash into exact **BUY/SELL share orders**, one-way turnover %, and estimated transaction costs.
-- **Standalone HTML Report (`report.py`)**: Renders a dark-mode dashboard with an SVG **Capital Weight vs. Fractional Risk Contribution** chart and rebalancing order table (`docs/sample_report.html`).
+- **Standalone HTML Report (`report.py`)**: Renders a warm editorial dashboard with an SVG **Capital Weight vs. Fractional Risk Contribution** chart and rebalancing order table (`docs/sample_report.html`).
 
 ---
 
