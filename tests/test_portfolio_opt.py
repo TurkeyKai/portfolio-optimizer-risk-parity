@@ -88,6 +88,16 @@ class TestPortfolioOpt(unittest.TestCase):
             self.assertTrue(out.exists())
             self.assertIn("<svg", doc)
 
+    def test_already_balanced_portfolio_has_minimal_turnover(self) -> None:
+        tickers = ["SPY", "TLT", "GLD"]
+        prices = {"SPY": 500.0, "TLT": 100.0, "GLD": 200.0}
+        target_w = [0.5, 0.3, 0.2]
+        # Exact holdings matching $100,000 target weights
+        holdings = {"SPY": 100.0, "TLT": 300.0, "GLD": 100.0}
+        plan = generate_rebalance_plan(tickers, target_w, prices, holdings, cash=0.0)
+        self.assertAlmostEqual(plan.portfolio_value, 100_000.0, places=2)
+        self.assertTrue(all(abs(o.dollar_delta) < 1.0 for o in plan.orders))
+
 
 if __name__ == "__main__":
     unittest.main()
