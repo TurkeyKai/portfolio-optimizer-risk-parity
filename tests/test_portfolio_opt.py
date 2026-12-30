@@ -2,14 +2,19 @@
 
 from __future__ import annotations
 
+import io
+import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import MagicMock, patch
 
 from portfolio_opt import (
     annualized_mean_and_cov,
     black_litterman_posterior,
+    build_ic_brief_prompt,
     generate_html_report,
+    generate_ic_brief,
     generate_multi_asset_returns,
     generate_rebalance_plan,
     ledoit_wolf_shrinkage,
@@ -17,6 +22,7 @@ from portfolio_opt import (
     optimize_min_variance,
     optimize_risk_parity,
 )
+from portfolio_opt.cli import main as cli_main
 
 
 class TestPortfolioOpt(unittest.TestCase):
@@ -97,6 +103,46 @@ class TestPortfolioOpt(unittest.TestCase):
         plan = generate_rebalance_plan(tickers, target_w, prices, holdings, cash=0.0)
         self.assertAlmostEqual(plan.portfolio_value, 100_000.0, places=2)
         self.assertTrue(all(abs(o.dollar_delta) < 1.0 for o in plan.orders))
+
+    def test_lm_studio_ic_brief_live_mock(self) -> None:
+        tickers, returns = generate_multi_asset_returns(n_days=300, seed=7)
+        mu, cov = annualized_mean_and_cov(returns)
+        erc = optimize_risk_parity(tickers, mu, cov)
+        prices = {"SPY": 500.0, "QQQ": 440.0, "TLT": 90.0, "GLD": 230.0, "EFA": 75.0}
+        plan = generate_rebalance_plan(tickers, erc.weights, prices, {"SPY": 100.0}, cash=50_000.0)
+        prompt = build_ic_brief_prompt([erc], erc, plan)
+        self.assertIn("One-Way Turnover", prompt)
+        fake_resp = MagicMock()
+        fake_resp.read.return_value = json.dumps(
+            {
+                "model": "llama-3.1-8b-instruct",
+                "choices": [{"message": {"content": "- Stage TLT buys across two TWAP tranches to curb slippage."}}],
+            }
+        ).encode("utf-8")
+        fake_resp.__enter__.return_value = fake_resp
+        with patch("urllib.request.urlopen", return_value=fake_resp):
+            brief = generate_ic_brief([erc], erc, plan, base_url="http://localhost:1234/v1", model="llama-3.1-8b-instruct")
+        self.assertEqual(brief.source, "lm_studio")
+        self.assertEqual(brief.model, "llama-3.1-8b-instruct")
+        self.assertIn("TWAP", brief.brief_markdown)
+
+    def test_lm_studio_ic_brief_offline_fallback(self) -> None:
+        tickers, returns = generate_multi_asset_returns(n_days=300, seed=7)
+        mu, cov = annualized_mean_and_cov(returns)
+        erc = optimize_risk_parity(tickers, mu, cov)
+        prices = {"SPY": 500.0, "QQQ": 440.0, "TLT": 90.0, "GLD": 230.0, "EFA": 75.0}
+        plan = generate_rebalance_plan(tickers, erc.weights, prices, {"SPY": 100.0}, cash=50_000.0)
+        with patch("urllib.request.urlopen", side_effect=OSError("connection refused")):
+            brief = generate_ic_brief([erc], erc, plan, base_url="http://localhost:1234/v1")
+        self.assertEqual(brief.source, "offline_fallback")
+        self.assertIn("Risk-Budget Discipline", brief.brief_markdown)
+
+    def test_cli_with_lm_studio_flag_fallback(self) -> None:
+        buf = io.StringIO()
+        with patch("urllib.request.urlopen", side_effect=OSError("offline")), patch("sys.stdout", buf):
+            rc = cli_main(["--portfolio-value", "200000", "--lm-studio"])
+        self.assertEqual(rc, 0)
+        self.assertIn("Investment Committee Brief [offline_fallback", buf.getvalue())
 
 
 if __name__ == "__main__":
