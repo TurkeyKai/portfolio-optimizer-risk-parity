@@ -13,6 +13,7 @@ from .optimizers import (
     optimize_risk_parity,
     risk_contributions,
 )
+from .lm_studio import AllocationICBrief, build_ic_brief_prompt, generate_ic_brief
 from .rebalance import RebalanceOrder, RebalancePlan, generate_rebalance_plan
 from .report import generate_html_report
 
@@ -26,6 +27,9 @@ __all__ = [
     "optimize_max_sharpe",
     "optimize_risk_parity",
     "black_litterman_posterior",
+    "AllocationICBrief",
+    "build_ic_brief_prompt",
+    "generate_ic_brief",
     "RebalanceOrder",
     "RebalancePlan",
     "generate_rebalance_plan",
