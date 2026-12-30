@@ -18,6 +18,7 @@ Built by **Kai Teng** (University of Toronto — Actuarial Science, Statistics &
   - **Equal Risk Contribution / Risk Parity (`optimize_risk_parity`)** via Spinu cyclical coordinate descent solving $w_i (\Sigma w)_i = b_i (w^\top \Sigma w)$.
   - **Black-Litterman (`black_litterman_posterior`)**: Blends CAPM market equilibrium prior returns $\Pi = \delta \Sigma w_{\text{mkt}}$ with absolute or relative investor views ($P\mu = Q + \epsilon$).
 - **Actionable Rebalancing Trade Sheet (`rebalance.py`)**: Converts target weights + current share holdings + cash into exact **BUY/SELL share orders**, one-way turnover %, and estimated transaction costs.
+- **Local LM Studio CIO Rebalancing Brief (`lm_studio.py`)**: Zero-dependency `urllib.request` client for `http://localhost:1234/v1` that writes an Investment Committee allocation & turnover brief with automatic deterministic offline fallback.
 - **Standalone HTML Report (`report.py`)**: Renders a warm editorial dashboard with an SVG **Capital Weight vs. Fractional Risk Contribution** chart and rebalancing order table (`docs/sample_report.html`).
 
 ---
@@ -26,6 +27,9 @@ Built by **Kai Teng** (University of Toronto — Actuarial Science, Statistics &
 
 ```bash
 PYTHONPATH=src python3 -m portfolio_opt --portfolio-value 250000 --report docs/sample_report.html
+
+# With local LM Studio Investment Committee Rebalancing Brief (falls back gracefully if offline)
+PYTHONPATH=src python3 -m portfolio_opt --portfolio-value 250000 --lm-studio --lm-studio-url http://localhost:1234/v1 --model local-model
 ```
 
 ### Sample Verified Output
