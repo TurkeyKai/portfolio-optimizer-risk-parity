@@ -12,6 +12,7 @@ from .optimizers import (
     optimize_min_variance,
     optimize_risk_parity,
 )
+from .lm_studio import generate_ic_brief
 from .rebalance import generate_rebalance_plan
 from .report import generate_html_report
 
@@ -22,6 +23,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--risk-free", type=float, default=0.04)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--report", type=str, default=None)
+    parser.add_argument("--lm-studio", action="store_true", help="Generate Investment Committee brief via local LM Studio")
+    parser.add_argument("--lm-studio-url", type=str, default="http://localhost:1234/v1")
+    parser.add_argument("--model", type=str, default="local-model")
     args = parser.parse_args(argv)
 
     tickers, returns = generate_multi_asset_returns(n_days=504, seed=args.seed)
@@ -55,6 +59,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     print(f"Rebalance (ERC)   | Portfolio=${plan.portfolio_value:,.2f} | Turnover={plan.one_way_turnover:.2%} | Orders={len(plan.orders)}")
     for o in plan.orders:
         print(f"  {o.action:4s} {o.shares_delta:8.2f} {o.ticker} @ ${o.price:6.2f} (${o.notional:9,.2f}) [{o.current_weight:.1%} -> {o.target_weight:.1%}]")
+
+    if args.lm_studio:
+        brief = generate_ic_brief([min_var, max_sh, erc], erc, plan, base_url=args.lm_studio_url, model=args.model)
+        print(f"\n--- Investment Committee Brief [{brief.source} / {brief.model}] ---")
+        print(brief.brief_markdown)
 
     if args.report:
         generate_html_report([min_var, max_sh, erc], erc, plan, output_path=args.report)
